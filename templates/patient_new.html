@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% block title %}Register patient{% endblock %}
+{% block content %}
+<div class="card narrow">
+  <h1>Register patient</h1>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>Full name <input name="name" value="{{ f.name }}" required></label>
+    <label>Birth date <input name="birth_date" type="date" value="{{ f.birth_date }}" required></label>
+    <label>Gender <select name="gender">{% for x in ("F", "M") %}<option {% if x == f.gender %}selected{% endif %}>{{ x }}</option>{% endfor %}</select></label>
+    <label>National ID <input name="national_id" value="{{ f.national_id }}" pattern="[0-9]{11}" required></label>
+    <label>Phone <input name="phone" value="{{ f.phone }}"></label>
+    <label>Address <input name="address" value="{{ f.address }}"></label>
+    <label>Postal code <input name="postal_code" value="{{ f.postal_code }}" pattern="[0-9]{5}"></label>
+    <label>Responsible doctor <select name="doctor_id" required><option value="">Choose…</option>{% for s in staff if s.role == 'doctor' %}<option value="{{ s.id }}" {% if s.id|string == f.doctor_id %}selected{% endif %}>{{ s.full_name }}</option>{% endfor %}</select></label>
+    <label>Nurse (optional) <select name="nurse_id"><option value="">None</option>{% for s in staff if s.role == 'nurse' %}<option value="{{ s.id }}" {% if s.id|string == f.nurse_id %}selected{% endif %}>{{ s.full_name }}</option>{% endfor %}</select></label>
+    <label class="check"><input type="checkbox" name="research_consent" {% if f.research_consent %}checked{% endif %}> Patient allows use of de-identified data for research</label>
+    <button>Register</button>
+  </form>
+  <p class="hint">National ID, phone, address and name are encrypted before they are stored.</p>
+</div>
+{% endblock %}

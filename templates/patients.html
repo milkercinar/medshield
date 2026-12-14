@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% block title %}Patients{% endblock %}
+{% block content %}
+<div class="head-row">
+  <h1>Patients</h1>
+  <form method="get" class="search">
+    <input name="q" value="{{ q }}" placeholder="Search by name or ID">
+    {% if show_all %}<input type="hidden" name="all" value="1">{% endif %}
+    <button>Search</button>
+  </form>
+</div>
+{% if can(current_user.role, 'patient:break_glass') %}
+<p class="hint">{% if show_all %}Showing all patients. Records outside your care team need emergency access. <a href="{{ url_for('patients') }}">Show my patients only</a>
+{% else %}Showing patients in your care team. <a href="{{ url_for('patients', all=1) }}">Show all patients</a>{% endif %}</p>
+{% endif %}
+<table class="grid">
+  <thead><tr><th>ID</th><th>Name</th><th>Birth date</th><th>Gender</th>{% if show_blood %}<th>Blood type</th>{% endif %}{% if current_user.role in ('doctor','nurse') %}<th>Care team</th>{% endif %}<th></th></tr></thead>
+  <tbody>
+  {% for p in patients %}
+  <tr><td>{{ p.id }}</td><td>{{ p.name }}</td><td>{{ p.birth_date }}</td><td>{{ p.gender }}</td>{% if show_blood %}<td>{% if p.in_team %}{{ p.blood_type or '–' }}{% else %}<span class="masked">restricted</span>{% endif %}</td>{% endif %}
+    {% if current_user.role in ('doctor','nurse') %}<td>{% if p.in_team %}<span class="tag ok">yes</span>{% else %}<span class="tag no">no</span>{% endif %}</td>{% endif %}
+    <td><a href="{{ url_for('patient_view', pid=p.id) }}">Open</a></td></tr>
+  {% else %}<tr><td colspan="7">No patients found.</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% endblock %}

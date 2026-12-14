@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block title %}Access restricted{% endblock %}
+{% block content %}
+<div class="card narrow">
+  <h1>Access restricted</h1>
+  <p>Patient #{{ pid }} is not in your care team. This attempt has been logged.</p>
+  {% if allowed %}
+  <p>In an emergency you can open the record ("break the glass"). You must give a reason. The access is valid for 8 hours and will be reviewed by the privacy officer.</p>
+  <form method="post" action="{{ url_for('break_glass', pid=pid) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>Reason <textarea name="reason" rows="3" required placeholder="e.g. Patient admitted to emergency department, treating physician unavailable"></textarea></label>
+    <button class="danger">Request emergency access</button>
+  </form>
+  {% else %}<p>Your role cannot request emergency access.</p>{% endif %}
+  <p><a href="{{ url_for('patients') }}">← Back to list</a></p>
+</div>
+{% endblock %}

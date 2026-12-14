@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% block title %}Audit log{% endblock %}
+{% block content %}
+<div class="head-row">
+  <h1>Audit log</h1>
+  <div class="filters">
+    <a href="{{ url_for('audit_view') }}" {% if not f %}class="active"{% endif %}>All</a>
+    <a href="{{ url_for('audit_view', filter='failed') }}" {% if f=='failed' %}class="active"{% endif %}>Failed / denied</a>
+    <a href="{{ url_for('audit_view', filter='emergency') }}" {% if f=='emergency' %}class="active"{% endif %}>Emergency access</a>
+    <a class="button" href="{{ url_for('audit_view', verify=1, filter=f) }}">Verify integrity</a>
+  </div>
+</div>
+{% if chain %}
+  {% if chain[0] %}<div class="flash success">Hash chain verified: all {{ chain[1] }} entries are intact.</div>
+  {% else %}<div class="flash error">Integrity check FAILED – the log was modified: {{ chain[2] }}.</div>{% endif %}
+{% endif %}
+<table class="grid small">
+  <thead><tr><th>#</th><th>Time (UTC)</th><th>User</th><th>Action</th><th>Target</th><th>Detail</th><th>Result</th><th>Hash</th></tr></thead>
+  <tbody>{% for r in rows %}
+  <tr class="{% if not r.success %}bad{% elif r.action.startswith('BREAK_GLASS') or r.detail.startswith('EMERGENCY') %}warn{% endif %}"><td>{{ r.id }}</td><td>{{ r.ts }}</td><td>{{ r.username }}</td><td>{{ r.action }}</td><td>{{ r.target }}</td><td>{{ r.detail }}</td>
+  <td>{% if r.success %}OK{% else %}DENIED{% endif %}</td><td class="mono">{{ r.hash[:12] }}…</td></tr>{% endfor %}</tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block title %}My account{% endblock %}
+{% block content %}
+<div class="card narrow">
+  <h1>Change password</h1>
+  {% if current_user.must_change_password %}<p>Welcome, {{ current_user.full_name }}. Please replace the one-time password before you continue.</p>{% endif %}
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>Current password <input name="current_password" type="password" autocomplete="current-password" required autofocus></label>
+    <label>New password <input name="new_password" type="password" autocomplete="new-password" minlength="10" required></label>
+    <label>Repeat new password <input name="repeat_password" type="password" autocomplete="new-password" minlength="10" required></label>
+    <button>Change password</button>
+  </form>
+  <p class="hint">At least 10 characters with letters and numbers/symbols.</p>
+  {% if not current_user.must_change_password and not current_user.mfa_enabled %}<p><a href="{{ url_for('mfa_setup') }}">Set up two-step verification</a></p>{% endif %}
+</div>
+{% endblock %}

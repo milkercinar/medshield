@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block title %}Emergency reviews{% endblock %}
+{% block content %}
+<h1>Emergency access reviews</h1>
+<p class="hint">Every "break-the-glass" access must be reviewed. "Not justified" ends the access immediately.</p>
+<table class="grid">
+  <thead><tr><th>#</th><th>Time (UTC)</th><th>Doctor</th><th>Patient</th><th>Reason</th><th>Review</th></tr></thead>
+  <tbody>{% for r in rows %}
+  <tr {% if not r.verdict %}class="warn"{% endif %}><td>{{ r.id }}</td><td>{{ r.ts }}</td><td>{{ r.full_name }}</td><td>#{{ r.patient_id }}</td><td>{{ r.reason }}</td>
+  <td>{% if r.verdict %}<span class="tag {{ 'ok' if r.verdict == 'justified' else 'bad' }}">{{ 'justified' if r.verdict == 'justified' else 'not justified' }}</span> {{ r.reviewed_by }}, {{ r.reviewed_at }}
+    {% else %}<form method="post" class="inline"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="id" value="{{ r.id }}">
+      <button name="verdict" value="justified">Justified</button><button class="danger" name="verdict" value="unjustified">Not justified</button></form>{% endif %}</td></tr>
+  {% else %}<tr><td colspan="6">No emergency access so far.</td></tr>{% endfor %}</tbody>
+</table>
+{% endblock %}

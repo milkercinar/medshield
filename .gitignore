@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+
+# encryption keys, database and audit anchor: created by seed.py, never shared
+instance/*
+!instance/.gitkeep

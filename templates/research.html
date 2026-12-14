@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% block title %}Research export{% endblock %}
+{% block content %}
+<h1>De-identified research export</h1>
+<div class="stats">
+  <div><b>{{ stats.consented }}</b><span>patients with consent</span></div>
+  <div><b>{{ stats.no_consent }}</b><span>excluded (no consent)</span></div>
+  <div><b>{{ stats.suppressed }}</b><span>suppressed for k-anonymity</span></div>
+  <div><b>{{ stats.exported }}</b><span>records exported</span></div>
+  <div><b>k = {{ stats.achieved }}</b><span>achieved (required {{ stats.k }})</span></div>
+</div>
+<form method="get" class="search">
+  <label>Required k <select name="k">{% for k in choices %}<option value="{{ k }}" {% if k == stats.k %}selected{% endif %}>{{ k }}</option>{% endfor %}</select></label>
+  <button>Apply</button>
+  <a class="button" href="{{ url_for('research_csv', k=stats.k) }}">Download CSV</a>
+</form>
+<p class="hint">Names, national IDs, phone numbers, addresses and notes are removed. Patient IDs are replaced by keyed pseudonyms, birth dates by 10-year age bands and postal codes by region.</p>
+<table class="grid">
+  <thead><tr><th>Pseudonym</th><th>Age band</th><th>Gender</th><th>Region</th><th>Blood type</th><th>Diagnosis</th></tr></thead>
+  <tbody>{% for r in rows %}<tr><td>{{ r.pseudonym }}</td><td>{{ r.age_band }}</td><td>{{ r.gender }}</td><td>{{ r.region }}</td><td>{{ r.blood_type }}</td><td>{{ r.diagnosis }}</td></tr>{% endfor %}</tbody>
+</table>
+<p class="hint">Preview of the first {{ rows|length }} rows.</p>
+{% endblock %}

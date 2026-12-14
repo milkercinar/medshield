@@ -1,0 +1,65 @@
+{% extends "base.html" %}{% block title %}Patient {{ p.id }}{% endblock %}
+{% block content %}
+{% set labels = {'name':'Name','birth_date':'Birth date','gender':'Gender','national_id':'National ID (TC)','phone':'Phone','address':'Address','postal_code':'Postal code','blood_type':'Blood type','allergies':'Allergies','medications':'Medications','diagnosis':'Diagnosis','notes':'Clinical notes','vitals':'Vital signs'} %}
+<h1>Patient #{{ p.id }}{% if 'name' in visible %} – {{ p.name }}{% endif %}</h1>
+{% if emergency %}<div class="flash warning">Emergency ("break-the-glass") access. Every action is logged and reviewed.</div>{% endif %}
+<div class="two-col">
+<div class="card">
+  <h2>Record</h2>
+  <table class="fields">
+  {% for f, allowed, v in fields %}
+    <tr><th>{{ labels[f] }}</th><td>{% if not allowed %}<span class="masked">●●●●●● restricted</span>{% else %}{{ v or '–' }}{% endif %}</td></tr>
+  {% endfor %}
+    <tr><th>Research consent</th><td>{% if p.research_consent %}<span class="tag ok">given</span>{% else %}<span class="tag no">not given</span>{% endif %}</td></tr>
+  </table>
+</div>
+<div class="card">
+  <h2>Update</h2>
+  {% if can(current_user.role, 'patient:edit_clinical') %}
+  <form method="post" action="{{ url_for('patient_edit', pid=p.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>Diagnosis <input name="diagnosis" value="{{ p.diagnosis or '' }}"></label>
+    <label>Medications <input name="medications" value="{{ p.medications or '' }}"></label>
+    <label>Blood type <select name="blood_type"><option value="">not recorded</option>{% for b in blood_types %}<option {% if b == p.blood_type %}selected{% endif %}>{{ b }}</option>{% endfor %}</select></label>
+    <label>Allergies <input name="allergies" value="{{ p.allergies or '' }}"></label>
+    <label>Vital signs <input name="vitals" value="{{ p.vitals or '' }}"></label>
+    <label>Clinical notes <textarea name="notes" rows="3">{{ p.notes or '' }}</textarea></label>
+    <button>Save clinical data</button>
+  </form>
+  {% elif can(current_user.role, 'patient:edit_vitals') %}
+  <form method="post" action="{{ url_for('patient_edit', pid=p.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>Vital signs <input name="vitals" value="{{ p.vitals or '' }}"></label>
+    <button>Save vital signs</button>
+  </form>
+  {% elif can(current_user.role, 'patient:edit_contact') %}
+  <form method="post" action="{{ url_for('patient_edit', pid=p.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="consent_form" value="1">
+    <label>Phone <input name="phone" value="{{ p.phone or '' }}"></label>
+    <label>Address <input name="address" value="{{ p.address or '' }}"></label>
+    <label>Postal code <input name="postal_code" value="{{ p.postal_code or '' }}" pattern="[0-9]{5}"></label>
+    <label class="check"><input type="checkbox" name="research_consent" {% if p.research_consent %}checked{% endif %}> Patient allows use of de-identified data for research</label>
+    <button>Save contact data</button>
+  </form>
+  {% else %}<p>Your role cannot change this record.</p>{% endif %}
+  <h2 class="section">Care team</h2>
+  {% if can(current_user.role, 'patient:assign') %}
+  {% for t in team %}
+  <form method="post" class="inline member" action="{{ url_for('care_team', pid=p.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="user_id" value="{{ t.id }}">
+    <span>{{ t.full_name }} ({{ t.role }})</span><button name="action" value="remove">Remove</button>
+  </form>
+  {% else %}<p class="hint">Nobody is assigned yet.</p>{% endfor %}
+  {% if staff %}
+  <form method="post" action="{{ url_for('care_team', pid=p.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>Add doctor or nurse <select name="user_id">{% for s in staff %}<option value="{{ s.id }}">{{ s.full_name }} ({{ s.role }})</option>{% endfor %}</select></label>
+    <button name="action" value="add">Add to care team</button>
+  </form>
+  {% endif %}
+  {% else %}<p>{% for t in team %}{{ t.full_name }} ({{ t.role }}){% if not loop.last %}, {% endif %}{% else %}Nobody is assigned yet.{% endfor %}</p>{% endif %}
+</div>
+</div>
+<p><a href="{{ url_for('patients') }}">← Back to list</a></p>
+{% endblock %}

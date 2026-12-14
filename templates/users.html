@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% block title %}Users{% endblock %}
+{% block content %}
+<h1>User management</h1>
+<table class="grid">
+  <thead><tr><th>Username</th><th>Name</th><th>Role</th><th>MFA</th><th>Status</th><th></th></tr></thead>
+  <tbody>{% for u in users %}
+  <tr><td>{{ u.username }}</td><td>{{ u.full_name }}</td><td><span class="role role-{{ u.role }}">{{ u.role }}</span></td>
+  <td>{% if u.mfa_enabled %}on{% elif u.mfa_required %}not set up yet{% else %}off{% endif %}</td>
+  <td>{% if not u.active %}deactivated{% elif u.locked_until and u.locked_until > now %}locked{% else %}active{% endif %}</td>
+  <td><form method="post" class="inline"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="user_id" value="{{ u.id }}">
+    {% if u.locked_until and u.locked_until > now %}<button name="action" value="unlock">Unlock</button>{% endif %}
+    {% if u.id == current_user.id %}<span class="hint">your account</span>{% else %}<button name="action" value="reset">Reset login</button>
+    {% if u.active %}<button name="action" value="deactivate">Deactivate</button>{% else %}<button name="action" value="activate">Activate</button>{% endif %}{% endif %}
+  </form></td></tr>{% endfor %}</tbody>
+</table>
+<div class="card narrow">
+<h2>Add user</h2>
+<form method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="create">
+  <label>Username <input name="username" required></label>
+  <label>Full name <input name="full_name" required></label>
+  <label>Role <select name="role">{% for r in roles %}<option>{{ r }}</option>{% endfor %}</select></label>
+  <label>One-time password <input name="password" type="password" autocomplete="new-password" minlength="10" required></label>
+  <label class="check"><input type="checkbox" name="mfa" checked> Require two-step verification (always on for doctors and admins)</label>
+  <button>Create user</button>
+</form>
+<p class="hint">The user must choose a new password at the first login. "Reset login" gives a new one-time password if somebody forgets the password or loses the phone.</p>
+</div>
+{% endblock %}
